@@ -247,7 +247,7 @@ mod tests {
     fn bean([slug, title, priority, phase]: [&str; 4]) -> Bean {
         serde_json::from_value(serde_json::json!({
             "schema": 2, "slug": slug, "title": title, "phase": phase, "priority": priority,
-            "issue": null, "thread": null,
+            "issue": null,
             "next": { "text": format!("/senzu-{phase} {slug}"), "draft": null },
         }))
         .unwrap()

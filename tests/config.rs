@@ -52,7 +52,7 @@ fn the_skill_keys_come_from_the_config_file() {
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(
         dir.join("config.toml"),
-        "worktrees = \"~/w t\"\nbranch_prefix = \"crab/\"\nthread_channel = \"#tidepool\"\n",
+        "worktrees = \"~/w t\"\nbranch_prefix = \"crab/\"\n",
     )
     .unwrap();
     let got = config_json(&mut world.senzu());
@@ -64,7 +64,6 @@ fn the_skill_keys_come_from_the_config_file() {
         [
             json!({ "key": "worktrees", "value": wt, "from": file }),
             json!({ "key": "branch_prefix", "value": "crab/", "from": file }),
-            json!({ "key": "thread_channel", "value": "#tidepool", "from": file }),
         ]
     );
 }
@@ -74,8 +73,8 @@ fn an_unset_skill_key_is_null() {
     let world = World::new();
     let got = config_json(&mut world.senzu());
     assert_eq!(
-        got[6],
-        json!({ "key": "thread_channel", "value": null, "from": "default:" })
+        got[5],
+        json!({ "key": "branch_prefix", "value": null, "from": "default:" })
     );
 }
 

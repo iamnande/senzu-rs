@@ -6,7 +6,6 @@
   "priority": "urgent",
   "priority_note": "first of all tracks",
   "issue": null,
-  "thread": null,
   "repos": [
     {
       "path": "/nowhere/worktrees/crab-shell",

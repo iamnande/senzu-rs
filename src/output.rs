@@ -163,7 +163,7 @@ enum Value<'a> {
     Text(Option<&'a str>),
 }
 
-fn settings_list(s: &Settings) -> [(&'static str, Value<'_>, &config::Origin); 7] {
+fn settings_list(s: &Settings) -> [(&'static str, Value<'_>, &config::Origin); 6] {
     [
         ("beans", Value::Dir(s.beans.as_deref()), &s.from.beans),
         ("agent", Value::Text(Some(s.agent.name())), &s.from.agent),
@@ -178,11 +178,6 @@ fn settings_list(s: &Settings) -> [(&'static str, Value<'_>, &config::Origin); 7
             "branch_prefix",
             Value::Text(s.branch_prefix.as_deref()),
             &s.from.branch_prefix,
-        ),
-        (
-            "thread_channel",
-            Value::Text(s.thread_channel.as_deref()),
-            &s.from.thread_channel,
         ),
     ]
 }
@@ -269,8 +264,7 @@ mod tests {
             launch: crate::launch::Launcher::Exec,
             state: "/var/senzu".into(),
             worktrees: "/home/crab/wt".into(),
-            branch_prefix: Some("crab/".into()),
-            thread_channel: None,
+            branch_prefix: None,
             from: Origins {
                 beans: Origin::Env("SENZU_BEANS".into()),
                 agent: Origin::Default,
@@ -278,18 +272,16 @@ mod tests {
                 state: Origin::Default,
                 worktrees: Origin::Default,
                 branch_prefix: Origin::Default,
-                thread_channel: Origin::Default,
             },
         };
         assert_eq!(
             settings_table(&s, Path::new("/home/crab")),
-            "beans           ~/beans     env:SENZU_BEANS\n\
-             agent           claude      default:\n\
-             launch          exec        flag:--launch\n\
-             state           /var/senzu  default:\n\
-             worktrees       ~/wt        default:\n\
-             branch_prefix   crab/       default:\n\
-             thread_channel  -           default:\n"
+            "beans          ~/beans     env:SENZU_BEANS\n\
+             agent          claude      default:\n\
+             launch         exec        flag:--launch\n\
+             state          /var/senzu  default:\n\
+             worktrees      ~/wt        default:\n\
+             branch_prefix  -           default:\n"
         );
     }
 
@@ -318,7 +310,7 @@ mod tests {
     fn bean(slug: &str, priority: Priority, next: &str) -> Bean {
         serde_json::from_value(serde_json::json!({
             "schema": 2, "slug": slug, "title": "t", "phase": "plan", "priority": priority,
-            "issue": null, "thread": null,
+            "issue": null,
             "next": { "text": next, "draft": null },
         }))
         .unwrap()

@@ -17,7 +17,6 @@ pub(crate) struct Config {
     pub(crate) launch: Option<Launcher>,
     pub(crate) worktrees: Option<PathBuf>,
     pub(crate) branch_prefix: Option<String>,
-    pub(crate) thread_channel: Option<String>,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -66,7 +65,6 @@ pub(crate) struct Overrides {
     pub(crate) state: Option<(PathBuf, Origin)>,
     pub(crate) worktrees: Option<(PathBuf, Origin)>,
     pub(crate) branch_prefix: Option<(String, Origin)>,
-    pub(crate) thread_channel: Option<(String, Origin)>,
 }
 
 /// the layer a setting came from. shown as a uri whose scheme is the layer
@@ -103,7 +101,6 @@ pub(crate) struct Origins {
     pub(crate) state: Origin,
     pub(crate) worktrees: Origin,
     pub(crate) branch_prefix: Origin,
-    pub(crate) thread_channel: Origin,
 }
 
 /// the process environment senzu uses, read once so tests can hand in their own
@@ -166,8 +163,6 @@ pub(crate) struct Settings {
     pub(crate) worktrees: PathBuf,
     /// for the skills: how branch names start. none, no prefix
     pub(crate) branch_prefix: Option<String>,
-    /// for the skills: the slack channel for threads. none, no slack
-    pub(crate) thread_channel: Option<String>,
     /// which layer set each one
     pub(crate) from: Origins,
 }
@@ -216,10 +211,6 @@ pub(crate) fn resolve(over: Overrides, config: Config, env: &Env) -> Settings {
         over.branch_prefix,
         config.branch_prefix.map(|p| (p, file())),
     );
-    let (thread_channel, thread_channel_from) = optional(
-        over.thread_channel,
-        config.thread_channel.map(|c| (c, file())),
-    );
     Settings {
         beans,
         agent,
@@ -227,7 +218,6 @@ pub(crate) fn resolve(over: Overrides, config: Config, env: &Env) -> Settings {
         state,
         worktrees,
         branch_prefix,
-        thread_channel,
         from: Origins {
             beans: beans_from,
             agent: agent_from,
@@ -235,13 +225,12 @@ pub(crate) fn resolve(over: Overrides, config: Config, env: &Env) -> Settings {
             state: state_from,
             worktrees: worktrees_from,
             branch_prefix: branch_prefix_from,
-            thread_channel: thread_channel_from,
         },
     }
 }
 
 /// a setting with no default: unset is `None`, from the default layer. empty
-/// is unset too, so `SENZU_THREAD_CHANNEL=` can't turn slack on
+/// is unset too, so `SENZU_BRANCH_PREFIX=` leaves it to the config
 fn optional(
     over: Option<(String, Origin)>,
     config: Option<(String, Origin)>,
@@ -308,7 +297,6 @@ mod tests {
                 state: "/from/flag/state".into(),
                 worktrees: "/home/crab/worktrees".into(),
                 branch_prefix: None,
-                thread_channel: None,
                 from: Origins {
                     beans: Origin::Flag("--beans".into()),
                     agent: Origin::Env("SENZU_AGENT".into()),
@@ -316,7 +304,6 @@ mod tests {
                     state: Origin::Flag("--state".into()),
                     worktrees: Origin::Default,
                     branch_prefix: Origin::Default,
-                    thread_channel: Origin::Default,
                 },
             }
         );
@@ -334,7 +321,6 @@ mod tests {
                 state: "/home/crab/.local/state/senzu".into(),
                 worktrees: "/home/crab/worktrees".into(),
                 branch_prefix: None,
-                thread_channel: None,
                 from: Origins {
                     beans: file(),
                     agent: file(),
@@ -342,7 +328,6 @@ mod tests {
                     state: Origin::Default,
                     worktrees: Origin::Default,
                     branch_prefix: Origin::Default,
-                    thread_channel: Origin::Default,
                 },
             }
         );
@@ -368,7 +353,6 @@ mod tests {
                 state: "/home/crab/.local/state/senzu".into(),
                 worktrees: "/home/crab/worktrees".into(),
                 branch_prefix: None,
-                thread_channel: None,
                 from: Origins {
                     beans: Origin::Flag("--beans".into()),
                     agent: Origin::Default,
@@ -376,7 +360,6 @@ mod tests {
                     state: Origin::Default,
                     worktrees: Origin::Default,
                     branch_prefix: Origin::Default,
-                    thread_channel: Origin::Default,
                 },
             }
         );
@@ -458,12 +441,12 @@ mod tests {
         assert!(got.worktrees.ends_with("wt"), "{}", got.worktrees.display());
     }
 
-    /// an empty env value is unset, so the config one shows through
+    /// an empty value is unset, so the config one shows through. with none there
+    /// either, it stays unset
     #[test]
     fn an_empty_skill_key_is_unset() {
         let over = Overrides {
             branch_prefix: Some((String::new(), Origin::Env("SENZU_BRANCH_PREFIX".into()))),
-            thread_channel: Some(flag("", "--thread-channel")),
             ..beans_only()
         };
         let config = Config {
@@ -473,8 +456,14 @@ mod tests {
         let got = resolve(over, config, &env(false));
         assert_eq!(got.branch_prefix.as_deref(), Some("crab/"));
         assert_eq!(got.from.branch_prefix, file());
-        assert_eq!(got.thread_channel, None);
-        assert_eq!(got.from.thread_channel, Origin::Default);
+
+        let over = Overrides {
+            branch_prefix: Some(flag("", "--branch-prefix")),
+            ..beans_only()
+        };
+        let got = resolve(over, Config::default(), &env(false));
+        assert_eq!(got.branch_prefix, None);
+        assert_eq!(got.from.branch_prefix, Origin::Default);
     }
 
     #[test]

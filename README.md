@@ -24,9 +24,8 @@ every setting resolves flag > env > config > default. the config is `~/.config/s
 | state dir | `--state` | `SENZU_STATE` | none, the log starts before the config | `$XDG_STATE_HOME/senzu`, else `~/.local/state/senzu` |
 | worktrees | `--worktrees` | `SENZU_WORKTREES` | `worktrees` | `~/worktrees` |
 | branch prefix | `--branch-prefix` | `SENZU_BRANCH_PREFIX` | `branch_prefix` | none, no prefix |
-| thread channel | `--thread-channel` | `SENZU_THREAD_CHANNEL` | `thread_channel` | none, no slack |
 
-senzu itself reads the first four. the last three are for the skills, which ask `senzu config --json` instead of hardcoding them. an empty value counts as unset.
+senzu itself reads the first four. the last two are for the skills, which ask `senzu config --json` instead of hardcoding them. an empty value counts as unset.
 
 ```toml
 beans = "~/path/to/beans"
@@ -69,7 +68,7 @@ kinds are `rfc`, `artifact`, `issue` and `link`. anything that starts with `sche
 ```json
 [
   { "key": "beans", "value": "/home/crab/beans", "from": "env:SENZU_BEANS" },
-  { "key": "thread_channel", "value": null, "from": "default:" }
+  { "key": "branch_prefix", "value": null, "from": "default:" }
 ]
 ```
 

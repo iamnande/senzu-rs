@@ -417,7 +417,7 @@ mod tests {
         };
         serde_json::from_value(serde_json::json!({
             "schema": 2, "slug": "crab-shell", "title": "t", "phase": phase, "priority": "urgent",
-            "issue": null, "thread": null, "repos": repos,
+            "issue": null, "repos": repos,
             "next": { "text": "n", "draft": null },
         }))
         .unwrap()

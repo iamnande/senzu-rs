@@ -33,10 +33,6 @@ pub(crate) struct Cli {
     #[arg(long, global = true, env = "SENZU_BRANCH_PREFIX")]
     pub(crate) branch_prefix: Option<String>,
 
-    /// slack's stranglehold on the tech industry should be studied. legit beautiful product.
-    #[arg(long, global = true, env = "SENZU_THREAD_CHANNEL")]
-    pub(crate) thread_channel: Option<String>,
-
     /// the tui as a narrow list beside an agent, for the zellij tabs
     #[arg(long)]
     pub(crate) sidebar: bool,

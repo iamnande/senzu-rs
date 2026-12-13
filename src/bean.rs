@@ -45,8 +45,6 @@ pub struct Bean {
     pub priority_note: Option<String>,
     /// a tracker id, as a plain string. senzu doesn't talk to trackers
     pub issue: Option<String>,
-    /// a permalink to the thread the stream lives in, wherever that is
-    pub thread: Option<String>,
     /// the repos it touches. the first one that exists is where the agent opens
     #[serde(default)]
     pub repos: Vec<Repo>,
