@@ -34,10 +34,10 @@ jobs:
     name: check
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+    - uses: actions/checkout@v6.1.0
       with:
         persist-credentials: false
-    - uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4
+    - uses: jdx/mise-action@v4.3.0
     - name: check
       run: make check
 
@@ -47,10 +47,10 @@ jobs:
     needs: check
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+    - uses: actions/checkout@v6.1.0
       with:
         persist-credentials: false
-    - uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4
+    - uses: jdx/mise-action@v4.3.0
     - name: lint
       run: make lint
     - name: style
@@ -62,10 +62,10 @@ jobs:
     needs: check
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+    - uses: actions/checkout@v6.1.0
       with:
         persist-credentials: false
-    - uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4
+    - uses: jdx/mise-action@v4.3.0
     - name: test
       run: make test
 
@@ -74,9 +74,9 @@ jobs:
     name: deps
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+    - uses: actions/checkout@v6.1.0
       with:
         persist-credentials: false
-    - uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4
+    - uses: jdx/mise-action@v4.3.0
     - name: deny
       run: make deny
